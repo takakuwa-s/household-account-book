@@ -41,7 +41,7 @@ def analyze_receipt(data: bytes) -> list[ReceiptResult]:
     poller: AnalyzeDocumentLROPoller[AnalyzeResult] = (
         document_intelligence_client.begin_analyze_document(
             model_id="prebuilt-receipt",
-            analyze_request=AnalyzeDocumentRequest(bytes_source=data),
+            body=AnalyzeDocumentRequest(bytes_source=data),
             string_index_type=StringIndexType.UNICODE_CODE_POINT,
         )
     )
@@ -55,13 +55,17 @@ def analyze_receipt(data: bytes) -> list[ReceiptResult]:
                 continue
             receipt = ReceiptResult()
             sum = 0
-            for value in field.get("Items", {}).get("valueArray", []):
-                value_object = value.get("valueObject", {})
-                price = (
-                    value_object.get("TotalPrice", {})
-                    .get("valueCurrency", {})
-                    .get("amount")
-                )
+            items_field = field.get("Items")
+            items = (
+                items_field.value_array
+                if items_field and items_field.value_array
+                else []
+            )
+            for value in items:
+                value_object = value.value_object or {}
+                price_field = value_object.get("TotalPrice")
+                currency = price_field.value_currency if price_field else None
+                price = currency.amount if currency else None
                 if price is None:
                     continue
                 price = int(price)
@@ -71,16 +75,21 @@ def analyze_receipt(data: bytes) -> list[ReceiptResult]:
                     receipt.items[-1].remarks += f"{price}円の割引。"
                 else:
                     item = ReceiptResult.Item()
-                    item.name = value_object.get("Description", {}).get(
-                        "valueString", ""
-                    )
+                    description = value_object.get("Description")
+                    item.name = description.value_string if description else ""
                     item.price = price
                     receipt.items.append(item)
-            receipt.date = field.get("TransactionDate", {}).get("valueDate", "")
-            receipt.store = field.get("MerchantName", {}).get("valueString", "不明")
-            receipt.set_total(
-                field.get("Total", {}).get("valueCurrency", {}).get("amount")
+            transaction_date = field.get("TransactionDate")
+            receipt.date = (
+                transaction_date.value_date.isoformat()
+                if transaction_date and transaction_date.value_date
+                else ""
             )
+            merchant = field.get("MerchantName")
+            receipt.store = merchant.value_string if merchant else "不明"
+            total_field = field.get("Total")
+            total_currency = total_field.value_currency if total_field else None
+            receipt.set_total(total_currency.amount if total_currency else None)
 
             # 消費税の設定
             receipt.append_tax(sum)
