@@ -93,7 +93,9 @@ class HundleLineMessageUsecase:
             return self.message_repository.get_start_user_registration_message()
         elif message.text == uc.KeywordsEnum.GET_TEMPORALLY_EXPENDITURES.value:
             records: list[db.TemporalExpenditure] = (
-                self.temporal_expenditures_repository.get_all_by_line_user_id(user_id)
+                self.temporal_expenditures_repository.get_all_by_line_user_id(
+                    user_id, max_items=10
+                )
             )
             return self.message_repository.get_temporal_expenditure_list(records)
         elif uc.KeywordsEnum.is_for_register_receipt(message.text):

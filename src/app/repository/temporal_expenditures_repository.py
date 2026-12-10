@@ -8,11 +8,14 @@ class TemporalExpendituresRepository(BaseTableRepository):
     def __init__(self, dynamodb):
         super().__init__(dynamodb=dynamodb, table_model=TemporalExpenditure)
 
-    def get_all_by_line_user_id(self, line_user_id: str) -> list[TemporalExpenditure]:
+    def get_all_by_line_user_id(
+        self, line_user_id: str, max_items: int | None = None
+    ) -> list[TemporalExpenditure]:
         """
         LINEユーザーIDで全ての仮支出データを取得します。
         Args:
             line_user_id (str): LINEユーザーID
+            max_items (int | None): 取得する最大件数。Noneの場合は全件取得します。
         Returns:
             仮支出データのリスト
         """
@@ -20,7 +23,7 @@ class TemporalExpendituresRepository(BaseTableRepository):
         #     "status"
         # ).eq(TemporalExpenditure.Status.NEW)
         filter_expression: str = Attr("line_user_id").eq(line_user_id)
-        return self.scan_items(filter_expression)
+        return self.scan_items(filter_expression, max_items=max_items)
 
     def update_date(self, id: str, date: str) -> TemporalExpenditure:
         """

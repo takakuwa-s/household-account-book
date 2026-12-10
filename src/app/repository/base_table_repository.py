@@ -142,25 +142,33 @@ class BaseTableRepository:
         items = response.get("Items")
         return [self.table_model(**item) for item in items]
 
-    def scan_items(self, filter_expression: str):
+    def scan_items(self, filter_expression: str, max_items: int | None = None):
         """
         フィルタ式を使用してテーブル内のアイテムをスキャンします。
         Args:
             filter_expression: フィルタ式
+            max_items: 取得する最大件数。Noneの場合は全件取得します。
         Returns:
             スキャン結果
         """
-        response = self.table.scan(
-            FilterExpression=filter_expression,
-        )
-        items = response.get("Items")
+        if max_items is not None and max_items < 0:
+            raise ValueError("max_items must be non-negative")
 
-        while "LastEvaluatedKey" in response:
-            response = self.table.scan(
-                FilterExpression=filter_expression,
-                ExclusiveStartKey=response["LastEvaluatedKey"],
-            )
-            items.extend(response["Items"])
+        items = []
+        exclusive_start_key = None
+        while max_items is None or len(items) < max_items:
+            scan_parameters = {"FilterExpression": filter_expression}
+            if max_items is not None:
+                scan_parameters["Limit"] = max_items - len(items)
+            if exclusive_start_key is not None:
+                scan_parameters["ExclusiveStartKey"] = exclusive_start_key
+
+            response = self.table.scan(**scan_parameters)
+            items.extend(response.get("Items", []))
+            exclusive_start_key = response.get("LastEvaluatedKey")
+            if exclusive_start_key is None:
+                break
+
         return [self.table_model(**item) for item in items]
 
     def query_items(self, partition_key_value: Any):
