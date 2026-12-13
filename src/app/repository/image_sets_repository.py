@@ -7,7 +7,12 @@ class ImageSetsRepository(BaseTableRepository):
         super().__init__(dynamodb=dynamodb, table_model=ImageSet)
 
     def update_image_meta_data_status(
-        self, image_set_id: str, line_image_id: str, status: TemporalExpenditure.Status
+        self,
+        image_set_id: str,
+        line_image_id: str,
+        status: TemporalExpenditure.Status,
+        has_registered_receipts: bool = False,
+        has_registration_warning: bool = False,
     ) -> ImageSet:
         """
         画像メタデータのステータスを更新します。
@@ -25,6 +30,8 @@ class ImageSetsRepository(BaseTableRepository):
         for image_meta_data in image_set.image_meta_data:
             if image_meta_data.line_image_id == line_image_id:
                 image_meta_data.status = status
+                image_meta_data.has_registered_receipts = has_registered_receipts
+                image_meta_data.has_registration_warning = has_registration_warning
                 break
 
         # 画像セットを更新

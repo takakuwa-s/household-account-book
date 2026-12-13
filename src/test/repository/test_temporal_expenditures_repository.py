@@ -51,3 +51,27 @@ def test_scan_items_stops_after_max_items(monkeypatch):
 
     assert len(result) == 10
     assert [call["Limit"] for call in calls] == [10, 8]
+
+
+def test_batch_delete_items_uses_batch_writer(monkeypatch):
+    deleted_keys = []
+
+    class FakeBatchWriter:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc_value, _traceback):
+            return False
+
+        def delete_item(self, *, Key):
+            deleted_keys.append(Key)
+
+    class FakeTable:
+        def batch_writer(self):
+            return FakeBatchWriter()
+
+    monkeypatch.setattr(target, "table", FakeTable())
+
+    target.batch_delete_items([{"id": "first"}, {"id": "second"}])
+
+    assert deleted_keys == [{"id": "first"}, {"id": "second"}]

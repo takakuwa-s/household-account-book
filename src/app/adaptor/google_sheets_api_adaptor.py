@@ -8,11 +8,12 @@ from src.app.model.usecase_model import AccountBookInput
 SPREADSHEET_ID = os.environ["SPREADSHEET_ID"]
 EXPENDITURE_SHEET_NAME = os.environ["EXPENDITURE_SHEET_NAME"]
 NEW_ROW_COLOR = "#fff2cc"  # 新しい行の背景色（例: "#FFF2CC"）
+INVALID_ROW_COLOR = "#f2a6a6"
 
 # --- 認証とクライアントの初期化（ファイル内の別で定義してOKです） ---
 CREDS_FILE = "resource/gcp-credentials.json"
 SCOPE = [
-    "https://spreadsheets.google.com/feeds",
+    "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/drive",
 ]
 creds = Credentials.from_service_account_file(CREDS_FILE, scopes=SCOPE)
@@ -140,7 +141,9 @@ def append_data_to_spreadsheet(spreadsheet_id, sheet_name, data_list, background
     else:
         logger.info(f"データを書き込みました（行 {start_row}〜{end_row}）。")
 
-def register_expenditure(input: AccountBookInput):
+def register_expenditure(
+    input: AccountBookInput, background_color: str = NEW_ROW_COLOR
+):
     """
     家計簿のスプレッドシートに支出データを追加します。
     Args:
@@ -163,10 +166,14 @@ def register_expenditure(input: AccountBookInput):
                 item.remarks,
             ]
         )
-    append_data_to_spreadsheet(SPREADSHEET_ID, EXPENDITURE_SHEET_NAME, data, NEW_ROW_COLOR)
+    append_data_to_spreadsheet(
+        SPREADSHEET_ID, EXPENDITURE_SHEET_NAME, data, background_color
+    )
 
 
-def register_only_total(input: AccountBookInput):
+def register_only_total(
+    input: AccountBookInput, background_color: str = NEW_ROW_COLOR
+):
     """
     家計簿のスプレッドシートに支出データを追加します。
     Args:
@@ -183,8 +190,10 @@ def register_only_total(input: AccountBookInput):
             input.payer,
             input.for_whom,
             input.payment_method,
-            ""
+            "",
             "LINE経由。レシートの合計のみ登録",
         ]
     ]
-    append_data_to_spreadsheet(SPREADSHEET_ID, EXPENDITURE_SHEET_NAME, data, NEW_ROW_COLOR)
+    append_data_to_spreadsheet(
+        SPREADSHEET_ID, EXPENDITURE_SHEET_NAME, data, background_color
+    )

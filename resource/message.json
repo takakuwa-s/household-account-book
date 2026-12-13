@@ -243,6 +243,30 @@
       "text": "解析したレシート内容全てを家計簿に登録しました"
     }
   ],
+  "[receipt_registration_complete]": [
+    {
+      "type": "text",
+      "text": "レシートを家計簿に登録しました。"
+    }
+  ],
+  "[receipt_registration_with_warning]": [
+    {
+      "type": "text",
+      "text": "レシートを登録しました。赤色の行は内容を確認してください。"
+    }
+  ],
+  "[receipt_partial_registration]": [
+    {
+      "type": "text",
+      "text": "読み取れたレシートは登録しましたが、一部の画像を解析できませんでした。読み取れなかった画像を再送してください。"
+    }
+  ],
+  "[receipt_partial_registration_with_warning]": [
+    {
+      "type": "text",
+      "text": "読み取れたレシートは登録しましたが、一部の画像を解析できませんでした。赤色の行を確認し、読み取れなかった画像を再送してください。"
+    }
+  ],
   "[register_only_total]": [
     {
       "type": "text",

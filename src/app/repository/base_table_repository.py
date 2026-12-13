@@ -88,6 +88,20 @@ class BaseTableRepository:
             f"{len(items)} items written to table {self.table_model.get_name()}, size = {len(items)}"
         )
 
+    def batch_delete_items(self, keys: list[dict[str, Any]]):
+        """
+        DynamoDBテーブルから複数アイテムを一括で削除します。
+
+        Args:
+            keys (list[dict[str, Any]]): 削除するアイテムのキー
+        """
+        with self.table.batch_writer() as batch:
+            for key in keys:
+                batch.delete_item(Key=key)
+        self.logger.info(
+            f"{len(keys)} items deleted from table {self.table_model.get_name()}."
+        )
+
     def put_item(self, data):
         """
         アイテムを追加します。

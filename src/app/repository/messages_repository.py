@@ -158,6 +158,37 @@ class MessagesRepository:
         response[0]["contents"]["contents"] = contents
         return response
 
+    def get_receipt_registration_message(
+        self, has_warning: bool, is_partial: bool
+    ) -> list[dict]:
+        if is_partial:
+            key = (
+                "[receipt_partial_registration_with_warning]"
+                if has_warning
+                else "[receipt_partial_registration]"
+            )
+        else:
+            key = (
+                "[receipt_registration_with_warning]"
+                if has_warning
+                else "[receipt_registration_complete]"
+            )
+        response = self.get_message(key)
+        if is_partial:
+            response[-1]["quickReply"] = {
+                "items": [
+                    {
+                        "type": "action",
+                        "action": {
+                            "type": "message",
+                            "label": "登録途中のレシート一覧",
+                            "text": "登録途中のレシート一覧",
+                        },
+                    }
+                ]
+            }
+        return response
+
     def get_reciept_analysis_message(
         self,
         temporal_expenditure_id: str,

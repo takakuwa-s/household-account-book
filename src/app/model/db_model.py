@@ -155,6 +155,8 @@ class ImageSet(BaseTable):
         status: TemporalExpenditure.Status = Field(
             default=TemporalExpenditure.Status.ANALYZING
         )
+        has_registered_receipts: bool = Field(default=False)
+        has_registration_warning: bool = Field(default=False)
 
     image_set_id: str = Field(default="")  # パーティションキー
     total: int = Field(default="")
